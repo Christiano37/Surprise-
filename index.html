@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tu es spécial(e) 🎁</title>
+<meta property="og:title" content="Tu as reçu une surprise 🎁">
+<meta property="og:description" content="Ouvre-la, elle a été préparée pour toi.">
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--sapin:#0c3b2e;--nuit:#062118;--rouge:#8e1023;--or:#d9b45b;--neige:#fbf8f1}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;background:radial-gradient(circle at 50% 0,#17553f,var(--sapin) 40%,var(--nuit));color:var(--neige);font:500 19px/1.5 'Cormorant Garamond',Georgia,serif;text-align:center;overflow-x:hidden}
+canvas#neigeC{position:fixed;inset:0;pointer-events:none;z-index:5}
+.guirlande{display:flex;justify-content:space-around;border-top:1px solid #d9b45b66}
+.guirlande i{width:9px;height:14px;border-radius:50%;background:var(--or);box-shadow:0 0 14px 4px currentColor;color:var(--or);animation:scint 1.8s infinite alternate}
+.guirlande i:nth-child(3n){background:#ff5a68;color:#ff5a68;animation-delay:.6s}.guirlande i:nth-child(3n+1){background:#fff;color:#fff;animation-delay:1.1s}
+@keyframes scint{to{opacity:.3}}
+main{max-width:460px;margin:auto;padding:28px 18px 60px}
+h1,h2{font-family:'Great Vibes',cursive;font-weight:400;color:var(--or);line-height:1.15}
+h1{font-size:2.9rem;margin-bottom:16px}h2{font-size:2.2rem;margin:26px 0 10px}
+input,textarea,button{font:inherit;width:100%;border-radius:12px;padding:12px;margin-top:10px}
+input,textarea{background:var(--neige);color:#1c2b24;border:2px solid var(--or)}
+button{background:var(--rouge);color:#fff;border:1px solid var(--or);font-weight:700;cursor:pointer}
+button.clair{background:transparent}button:disabled{opacity:.5}
+.carte{background:var(--neige);color:#213329;border-radius:160px 160px 14px 14px;padding:16px;border:3px solid var(--or);outline:1px solid var(--or);outline-offset:6px;margin:14px 6px;animation:venir 1.2s ease both;box-shadow:0 0 60px #d9b45b55}
+.carte img{width:100%;aspect-ratio:4/5;max-height:52vh;object-fit:cover;border-radius:146px 146px 6px 6px;display:block}
+.carte h2{color:var(--rouge);margin:10px 0}.carte p{white-space:pre-line}.carte .sig{color:var(--rouge);font-weight:700;margin:12px 0 4px}
+@keyframes venir{from{opacity:0;transform:translateY(60px) scale(.85)}}
+.cadeau{position:relative;width:190px;height:170px;margin:80px auto 40px;animation:flotte 2.4s ease-in-out infinite alternate}
+.cadeau b{position:absolute;bottom:0;left:10px;width:170px;height:125px;background:linear-gradient(90deg,var(--rouge) 42%,var(--or) 42% 58%,var(--rouge) 58%);border-radius:8px}
+.cadeau u{position:absolute;top:18px;left:0;width:190px;height:38px;background:linear-gradient(90deg,#aa1a30 43%,var(--or) 43% 57%,#aa1a30 57%);border-radius:6px;transition:1s}
+.cadeau u:before{content:'🎀';position:absolute;bottom:22px;left:65px;font-size:52px;line-height:1;text-decoration:none}
+.ouvert u{transform:translate(70px,-130px) rotate(40deg);opacity:0}.ouvert b{box-shadow:0 -30px 70px 25px #ffe08a}
+@keyframes flotte{to{transform:translateY(-12px)}}
+.ligne{display:flex;gap:8px;align-items:center;border-bottom:1px solid #d9b45b55;padding:8px 0;text-align:left;flex-wrap:wrap}
+.ligne span{flex:1 1 100%}.ligne button{flex:1;margin:0;padding:6px;font-size:16px}
+#info{min-height:1.5em;margin-top:10px;color:#ffe08a;word-break:break-all}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="neigeC"></canvas><div class="guirlande" id="guirlande"></div>
+<main>
+<section id="admin" hidden>
+<h1>Christiano Surprises</h1>
+<input id="code" type="password" placeholder="Mot de passe administrateur">
+<input id="nom" maxlength="30" placeholder="Prénom du destinataire">
+<input id="fichier" type="file" accept="image/*" aria-label="Photo">
+<textarea id="msg" rows="8" placeholder="Le message apparaîtra ici"></textarea>
+<button class="clair" id="autre">✨ Générer un autre message</button>
+<button class="clair" id="voir">👁 Prévisualiser</button>
+<button id="creer">🎁 Créer le lien personnel</button>
+<p id="info" role="status"></p>
+<button id="copier" hidden>📋 Copier le lien</button>
+<h2>Mes surprises</h2>
+<button class="clair" id="charger">Afficher la liste</button>
+<div id="liste"></div>
+</section>
+<section id="accueil" hidden>
+<h1 id="titre">Une surprise t’attend</h1>
+<div class="cadeau" id="cadeau"><b></b><u></u></div>
+<button id="ouvrir" disabled>Découvrir ma surprise</button>
+</section>
+<section id="revele" hidden>
+<div class="carte"><img id="photo" alt=""><h2 id="pour"></h2><p id="texte"></p><p class="sig">Avec affection, Christiano ❤️</p></div>
+<button class="clair" id="son">🎵 Couper la musique</button>
+<button class="clair" id="retour" hidden>Retour à la création</button>
+</section>
+</main>
+<script>
+// ▼▼ COLLE ICI l’adresse de ton application Google (elle finit par /exec) ▼▼
+const API = "https://script.google.com/macros/s/AKfycby1gXaBLtTOzxOtvk5EpvctcKt1c0MP-DvFTyyb1rKvGz1s-25SpDOOtMXjxcozhToZnA/exec";
+// ▲▲
+const $=id=>document.getElementById(id);
+const hasard=a=>a[Math.floor(Math.random()*a.length)];
+function ecrire(n){return [
+hasard([`${n}, si je pouvais emballer ce que tu représentes, aucun papier cadeau ne serait assez grand.`,`${n}, en cette saison de lumières, j’ai pensé à la tienne.`,`Cher prénom, il y a des personnes qu’on n’oublie jamais de fêter, et tu en fais partie.`.replace('Cher prénom',n),`${n}, ce petit cadeau n’a qu’un but : te faire sourire.`,`${n}, Noël me rappelle que les plus beaux trésors sont des personnes.`,`Joyeux Noël, ${n} ! J’avais envie de te le dire autrement cette année.`]),
+hasard(['Ta présence rend les journées ordinaires un peu plus belles.','Tu as cette façon bien à toi de réchauffer le cœur des autres.','Ce que tu apportes autour de toi compte bien plus que tu ne le crois.','Avec toi, même un simple moment devient un bon souvenir.','Ta gentillesse laisse une trace, même quand tu ne le remarques pas.','Tu mérites qu’on prenne le temps de te dire que tu comptes.']),
+hasard(['Que ce Noël t’entoure de paix, de rires et de tendresse.','Je te souhaite un Noël doux, avec autour de toi ceux que tu aimes.','Que la fête remplisse ta maison de chaleur et ton cœur de joie.','Pour Noël, je te souhaite de vrais instants de bonheur, simples et précieux.','Que cette nuit de Noël t’apporte le repos et la joie que tu mérites.','Que les lumières de Noël éclairent tout ce que tu espères.']),
+hasard(['Et que 2027 t’ouvre de belles portes : santé, réussite et bonheur.','Que 2027 donne des ailes à tes projets les plus chers.','Pour 2027, je te souhaite la santé, la paix et de grandes victoires.','Que chaque mois de 2027 t’offre une bonne raison de sourire.','Que 2027 soit l’année où tes rêves avancent pour de bon.','Entre dans 2027 avec confiance : le meilleur peut encore arriver.'])
+].join('\n\n');}
+let photo='',lien='',musique=true,ac,boucle,apercu=false;
+const montrer=s=>{['admin','accueil','revele'].forEach(i=>$(i).hidden=i!==s);scrollTo(0,0)};
+async function api(o){
+ if(!API)throw new Error('Adresse Google manquante : suis le guide (étape 2).');
+ const r=await fetch(API,{method:'POST',body:JSON.stringify({...o,code:$('code').value})});
+ const d=await r.json();if(d.error)throw new Error(d.error);return d;
+}
+function carte(s){$('photo').src=s.photo;$('photo').alt='Photo de '+s.name;$('pour').textContent=s.name+', tu es spécial(e)';$('texte').textContent=s.message;}
+// Jingle Bells (air du domaine public)
+function jouer(){
+ clearInterval(boucle);if(!musique)return;
+ ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+ const notes=[659,659,659,0,659,659,659,0,659,784,523,587,659,0,0,0];let i=0;
+ boucle=setInterval(()=>{const f=notes[i++%notes.length];if(!f)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.45);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.5)},300);
+}
+$('ouvrir').onclick=()=>{$('ouvrir').disabled=true;$('cadeau').classList.add('ouvert');try{jouer()}catch(e){}setTimeout(()=>montrer('revele'),1100)};
+$('son').onclick=()=>{musique=!musique;$('son').textContent=musique?'🎵 Couper la musique':'🎵 Activer la musique';if(musique)jouer();else clearInterval(boucle)};
+$('retour').onclick=()=>{clearInterval(boucle);$('cadeau').classList.remove('ouvert');montrer('admin')};
+const info=t=>$('info').textContent=t;
+const change=()=>{lien='';$('copier').hidden=true;info('')};
+function nouveau(){const n=$('nom').value.trim();if(n){$('msg').value=ecrire(n);change()}}
+$('nom').onchange=nouveau;$('autre').onclick=nouveau;$('msg').oninput=change;
+$('fichier').onchange=e=>{
+ const f=e.target.files[0];photo='';change();if(!f)return;
+ const im=new Image(),u=URL.createObjectURL(f);
+ im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);photo=c.toDataURL('image/jpeg',.8);URL.revokeObjectURL(u);info('Photo prête ✔')};
+ im.onerror=()=>info('Photo illisible : choisis une image JPG ou PNG.');im.src=u;
+};
+function saisie(){const s={name:$('nom').value.trim(),message:$('msg').value.trim(),photo};if(!s.name||!photo){info('Ajoute un prénom et une photo.');return null}if(!s.message){nouveau();s.message=$('msg').value}return s}
+$('voir').onclick=()=>{const s=saisie();if(!s)return;carte(s);apercu=true;$('titre').textContent=s.name+', une surprise t’attend';$('retour').hidden=false;$('ouvrir').disabled=false;montrer('accueil')};
+$('creer').onclick=async()=>{const s=saisie();if(!s)return;$('creer').disabled=true;info('Envoi en cours…');
+ try{const d=await api({action:'create',...s});lien=location.href.split(/[?#]/)[0]+'?s='+d.id;info(lien);$('copier').hidden=false}catch(e){info(e.message)}$('creer').disabled=false};
+async function copier(t){try{await navigator.clipboard.writeText(t);info('Lien copié ✔')}catch(e){info(t)}}
+$('copier').onclick=()=>copier(lien);
+async function lister(){info('Chargement…');try{const {items}=await api({action:'list'});info(items.length?'':'Aucune surprise pour le moment.');$('liste').textContent='';
+ for(const s of items){const l=document.createElement('div');l.className='ligne';const n=document.createElement('span');n.textContent=s.name+', le '+new Date(s.date).toLocaleDateString('fr-FR');l.append(n);
+ const url=location.href.split(/[?#]/)[0]+'?s='+s.id;
+ const b=(t,f)=>{const x=document.createElement('button');x.className='clair';x.textContent=t;x.onclick=f;l.append(x);return x};
+ b('Copier le lien',()=>copier(url));
+ let sur=false;const sup=b('Supprimer',async()=>{if(!sur){sur=true;sup.textContent='Confirmer ?';return}try{await api({action:'delete',id:s.id});lister()}catch(e){info(e.message)}});
+ $('liste').append(l)}}catch(e){info(e.message)}}
+$('charger').onclick=lister;
+(async()=>{
+ const id=new URLSearchParams(location.search).get('s');
+ if(!id){montrer('admin');return}
+ montrer('accueil');$('titre').textContent='Ta surprise arrive…';
+ try{const s=await api({action:'get',id});carte(s);$('titre').textContent=s.name+', une surprise t’attend';$('ouvrir').disabled=false}
+ catch(e){$('titre').textContent=e.message==='introuvable'?'Cette surprise n’existe plus':'Connexion impossible, recharge la page';$('ouvrir').hidden=true}
+})();
+$('guirlande').innerHTML='<i></i>'.repeat(12);
+const c=$('neigeC'),x=c.getContext('2d'),F=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),r:Math.random()*2.5+.8}));
+(function neige(){c.width=innerWidth;c.height=innerHeight;x.fillStyle='#ffffffb0';for(const f of F){f.y=(f.y+f.r/2600)%1;x.beginPath();x.arc(f.x*c.width+Math.sin(f.y*14)*12,f.y*c.height,f.r,0,7);x.fill()}if(!matchMedia('(prefers-reduced-motion:reduce)').matches)requestAnimationFrame(neige)})();
+</script></body></html>
